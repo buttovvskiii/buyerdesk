@@ -1,0 +1,29 @@
+[Unit]
+Description=BuyerDesk SvelteKit and Elysia
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=buyerdesk
+WorkingDirectory=/opt/buyerdesk/current
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3189
+EnvironmentFile=/etc/buyerdesk/origin.env
+ExecStart=/opt/buyerdesk/bin/bun --no-install ./build/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CPUQuota=40%
+MemoryHigh=200M
+MemoryMax=320M
+TasksMax=48
+
+[Install]
+WantedBy=multi-user.target

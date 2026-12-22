@@ -1,0 +1,16 @@
+#!/bin/sh
+# The official baseline x64 Linux build. Use a new directory for new versions.
+set -eu
+cd /opt/buyerdesk
+test ! -e bin/bun
+install -d -m 755 bin
+work=$(mktemp -d /var/lib/buyerdesk/runtime.XXXXXXXX)
+curl --proto '=https' -fsSL --retry 2 --max-time 100 'https://registry.npmjs.org/@oven/bun-linux-x64-baseline/-/bun-linux-x64-baseline-1.4.4.tgz' -o "$work/bun.tgz"
+test "$(openssl dgst -sha512 -binary "$work/bun.tgz" | openssl base64 -A)" = 'FBU6T21NT+i+rESbi0Z8A8G5xN51c+WZ0v6pIjI6szSzOlqVNv64nf7FPnwNIyxKD1M7Wg5cEobLC/QbzCeLtA=='
+nice -n 15 tar -xzOf "$work/bun.tgz" package/bin/bun > "$work/bun"
+install -m 755 "$work/bun" bin/bun
+test "$(bin/bun --version)" = '1.4.4'
+bin/bun --version
+unlink "$work/bun"
+unlink "$work/bun.tgz"
+rmdir "$work"

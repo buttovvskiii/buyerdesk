@@ -1,0 +1,32 @@
+#!/bin/sh
+# First installation only. Does not edit the system nginx configuration.
+set -eu
+cd "$(dirname "$0")"
+domain=${1:?pass the DNS name without protocol or port}
+case "$domain" in *[!A-Za-z0-9.-]*|.*|*..*|*.) echo 'Invalid DNS name' >&2; exit 1 ;; esac
+test "$(id -u)" = 0
+test -x /opt/buyerdesk/bin/bun
+test -f /opt/buyerdesk/current/build/index.js
+test -s /etc/buyerdesk/acme/live/buyerdesk/privkey.pem
+openssl x509 -in /etc/buyerdesk/acme/live/buyerdesk/fullchain.pem -noout -checkhost "$domain" | grep -q 'does match certificate'
+test -z "$(ss -H -ltn 'sport = :8443 or sport = :3189')"
+for unit in buyerdesk.service buyerdesk-https.service buyerdesk-cert.service buyerdesk-cert.timer; do
+    test "$(systemctl show -p LoadState --value "$unit")" = not-found
+done
+for name in buyerdesk buyerdesk-web; do
+    if getent passwd "$name" >/dev/null; then echo "User already exists: $name" >&2; exit 1; fi
+done
+test ! -e /etc/buyerdesk/origin.env
+test ! -e /etc/buyerdesk/nginx.conf
+groupadd --system buyerdesk-tls
+install -m 755 install-cert /opt/buyerdesk/install-cert
+/opt/buyerdesk/install-cert
+printf 'ORIGIN=https://%s:8443\n' "$domain" > /etc/buyerdesk/origin.env
+sed "s/__DOMAIN__/$domain/g" nginx.conf > /etc/buyerdesk/nginx.conf
+install -m 644 buyerdesk.service buyerdesk-https.service buyerdesk-cert.service buyerdesk-cert.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now buyerdesk.service
+curl -fsS --retry 8 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:3189/api/orders/853933
+systemctl enable --now buyerdesk-https.service buyerdesk-cert.timer
+curl -fsS --resolve "$domain:8443:127.0.0.1" --retry 8 --retry-connrefused --retry-delay 1 -o /dev/null "https://$domain:8443/"
+systemctl is-active buyerdesk.service buyerdesk-https.service buyerdesk-cert.timer

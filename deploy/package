@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run from the repository root after bun run build.
+set -eu
+test -s build/index.js
+test -s data/invoice-demo.pdf
+test -s data/invoice-preview.png
+COPYFILE_DISABLE=1 tar --no-xattrs -czf buyerdesk.tgz build data/invoice-demo.pdf data/invoice-preview.png deploy

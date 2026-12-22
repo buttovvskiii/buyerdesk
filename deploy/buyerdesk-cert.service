@@ -1,0 +1,13 @@
+[Unit]
+Description=Renew only the BuyerDesk certificate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/buyerdesk/certbot/bin/certbot renew --non-interactive --quiet --cert-name buyerdesk --config-dir /etc/buyerdesk/acme --work-dir /var/lib/buyerdesk/acme-work --logs-dir /var/lib/buyerdesk/acme-logs --no-directory-hooks --deploy-hook /opt/buyerdesk/install-cert
+Nice=15
+CPUQuota=30%
+MemoryMax=256M
+ProtectHome=yes
+PrivateTmp=yes

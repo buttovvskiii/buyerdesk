@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+source_dir=/etc/buyerdesk/acme/live/buyerdesk
+dest=/etc/buyerdesk/tls
+test "${RENEWED_LINEAGE:-$source_dir}" = "$source_dir"
+install -d -o root -g buyerdesk-tls -m 750 "$dest"
+for file in fullchain.pem privkey.pem; do
+    install -o root -g buyerdesk-tls -m 640 "$source_dir/$file" "$dest/$file.new"
+    mv "$dest/$file.new" "$dest/$file"
+done
+if systemctl is-active --quiet buyerdesk-https.service; then
+    systemctl reload buyerdesk-https.service
+fi
