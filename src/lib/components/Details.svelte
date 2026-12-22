@@ -241,7 +241,7 @@
 						alt={'Схема товара «' + current.clientName + '»'}
 						width="392"
 						height="248"
-						src="/drawings/{current.id}.svg"
+						src="./drawings/{current.id}.svg"
 						transition:fade={{ duration: prefersReducedMotion.current ? 0 : 260, easing: cubicOut }}
 					/>
 				{/each}
@@ -249,7 +249,7 @@
 			{#key item.id}
 				<div class="item-body" style:--direction={direction}>
 					<div class="item">
-						<img width="80" height="80" src="/products/{item.id}.svg" alt="" />
+						<img width="80" height="80" src="./products/{item.id}.svg" alt="" />
 						<div>
 							<small>В вашей заявке</small>
 							<h3>{keepUnits(item.clientName)}</h3>

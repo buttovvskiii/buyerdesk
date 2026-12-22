@@ -7,7 +7,7 @@ export function isStage(value: unknown): value is Stage {
 
 // Missing stage selects the fixture. The API rejects malformed requests,
 // while the demonstration page falls back to the original order.
-export function readStage(params: URLSearchParams): Stage | undefined {
+export function readStage(params: Pick<URLSearchParams, 'getAll'>): Stage | undefined {
 	const values = params.getAll('stage');
 	if (!values.length) return 'matching';
 	return values.length === 1 && isStage(values[0]) ? values[0] : undefined;

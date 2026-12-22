@@ -10,6 +10,7 @@
 	let previewStatus = $state<'loading' | 'ready' | 'error'>('loading');
 	const file = $derived('/api/orders/' + order.number + '/invoice/');
 	const params = $derived('?stage=' + order.stage);
+	const standalone = import.meta.env.VITE_PAGES === '1';
 	async function zoom(value: number) {
 		// Keep the same line of the invoice in view when zooming.
 		const top = viewer.scrollTop;
@@ -63,7 +64,7 @@
 				<Plus size={16} />
 			</button>
 			<a
-				href={file + 'inline' + params}
+				href={standalone ? invoice.url : file + 'inline' + params}
 				target="_blank"
 				rel="noopener"
 				aria-label="Открыть оригинал PDF в новой вкладке"
@@ -89,7 +90,7 @@
 						<LoaderCircle size={19} class="spin" />Загружаем счёт…
 					</div>{/if}
 				<img
-					src={file + 'preview' + params}
+					src={standalone ? './invoice-preview.png' : file + 'preview' + params}
 					alt={'Счёт № ' +
 						invoice.number +
 						' на ' +

@@ -248,7 +248,7 @@
 							<span class="namecell">
 								<span class="position" aria-hidden="true">{String(item.id).padStart(2, '0')}</span>
 								<span class="image">
-									<img src="/products/{item.id}.svg" alt="" width="60" height="60" />
+									<img src="./products/{item.id}.svg" alt="" width="60" height="60" />
 								</span>
 								<span class="names">
 									<strong><span class="sr-only">В заявке. </span>{keepUnits(item.clientName)}</strong>

@@ -174,7 +174,7 @@
 		<img
 			bind:this={layers[item.id]}
 			alt=""
-			src="/drawings/{item.id}.svg"
+			src="./drawings/{item.id}.svg"
 			class:visible={displayed === item.id}
 			fetchpriority="low"
 			width="392"

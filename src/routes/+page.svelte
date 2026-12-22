@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '#lib/fonts/fonts.css';
-	import type { OrderItem } from '#lib/order';
+	import { readStage } from '#lib/order';
+	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 	import '../style.css';
 	import type { PageProps } from './$types';
 	import { Files, CircleHelp, ChevronDown, ChevronRight } from '@lucide/svelte';
@@ -11,7 +13,16 @@
 	import Warehouse from '#lib/components/Warehouse.svelte';
 	import Scenario from '#lib/components/Scenario.svelte';
 	let { data }: PageProps = $props();
-	const order = $derived(data.order);
+	// A static host serves one HTML file for every query. Hydrate that file first.
+	let mounted = $state(false);
+	onMount(() => {
+		mounted = true;
+	});
+	const order = $derived.by(() => {
+		if (!data.scenarios || !mounted) return data.order;
+		const stage = readStage(page.url.searchParams);
+		return data.scenarios.find((snapshot) => snapshot.stage === stage) ?? data.order;
+	});
 	let panel = $state<Details>();
 	let products = $state<Products>();
 	let drawing = $state<number>();
@@ -28,7 +39,7 @@
 <header>
 	<div class="shell header-in">
 		<button class="brand" aria-label="Снабли — мои заявки" onclick={() => panel?.open('orders')}>
-			<img src="/logo.svg" alt="" width="37" height="37" />Снабли
+			<img src="./logo.svg" alt="" width="37" height="37" />Снабли
 		</button>
 		<nav aria-label="Разделы кабинета">
 			<button class="current" aria-current="page" onclick={() => panel?.open('orders')}>
